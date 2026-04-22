@@ -8,6 +8,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,7 +40,7 @@ public class NotificationController {
     @PostMapping
     public ResponseEntity<Void> sendNotification(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Dados da notificação", required = true)
-            @RequestBody NotificationRequest request) {
+            @Valid @RequestBody NotificationRequest request) {
         
         // Map request to event
         NotificationEvent event = new NotificationEvent(
@@ -60,12 +62,15 @@ public class NotificationController {
             @Schema(description = "ID de correlação para rastreabilidade (opcional)", example = "b1a13431-7e8c-4f7f-8d91-3816fa8a892b")
             String correlationId,
             
+            @NotBlank(message = "O tipo de notificação é obrigatório")
             @Schema(description = "Tipo de notificação", example = "EMAIL", requiredMode = Schema.RequiredMode.REQUIRED)
             String type,
             
+            @NotBlank(message = "O destinatário é obrigatório")
             @Schema(description = "Destinatário da notificação", example = "user@exemplo.com.br", requiredMode = Schema.RequiredMode.REQUIRED)
             String recipient,
             
+            @NotBlank(message = "A mensagem é obrigatória")
             @Schema(description = "Mensagem a ser enviada", example = "Bem-vindo ao The Pulse!")
             String message,
             

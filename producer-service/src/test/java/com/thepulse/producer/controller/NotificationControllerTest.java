@@ -57,4 +57,23 @@ class NotificationControllerTest {
         assertThat(capturedEvent.id()).isNotNull();
         assertThat(capturedEvent.timestamp()).isNotNull();
     }
+
+    @Test
+    void shouldReturnBadRequestWhenFieldsAreBlank() throws Exception {
+        NotificationController.NotificationRequest invalidRequest = new NotificationController.NotificationRequest(
+                "correlation-123",
+                "", // empty type
+                null, // null recipient
+                "   ", // blank message
+                Map.of()
+        );
+
+        mockMvc.perform(post("/v1/notifications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                .andExpect(status().isBadRequest())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.status").value(400))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.error").value("Bad Request"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.details").isArray());
+    }
 }
