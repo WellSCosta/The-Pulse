@@ -1,0 +1,38 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: consumer-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/the_pulse
+    username: pulse_user
+    password: pulse_password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+  cloud:
+    stream:
+      kafka:
+        bindings:
+          processNotification-in-0:
+            consumer:
+              enableDlq: true
+              dlqName: notification-events-dlq
+      bindings:
+        processNotification-in-0:
+          destination: notification-events
+          group: notification-consumer-group
+          content-type: application/json
+          consumer:
+            max-attempts: 3
+            back-off-initial-interval: 1000
+            back-off-max-interval: 10000
+            back-off-multiplier: 2.0
